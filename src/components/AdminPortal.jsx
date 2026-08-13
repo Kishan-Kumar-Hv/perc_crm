@@ -3,9 +3,11 @@ import { CRMContext } from '../context/CRMContext';
 import { 
   Users, UserCheck, LayoutDashboard, Bookmark, Bell, Plus, Trash2, 
   Search, TrendingUp, DollarSign, Calendar, Sliders, ChevronRight, ChevronLeft, ArrowRightLeft,
-  LogOut, Menu, X, BookOpen, ChevronDown, ChevronUp, Key, RefreshCw, Edit
+  LogOut, Menu, X, BookOpen, ChevronDown, ChevronUp, Key, RefreshCw, Edit, UserPlus
 } from 'lucide-react';
 import PERCLogo from './PERCLogo';
+import { formatIndianDate } from '../utils/dateFormat';
+import PasswordInput from './PasswordInput';
 
 export default function AdminPortal({ onSignOut }) {
   const { 
@@ -252,16 +254,10 @@ export default function AdminPortal({ onSignOut }) {
     
     const trendData = Object.entries(datesMap).map(([dateStr, stats]) => {
       const rate = stats.total > 0 ? Math.round((stats.present / stats.total) * 100) : 100;
-      let displayDate = dateStr;
-      if (dateStr.includes('-')) {
-        const parts = dateStr.split('-');
-        if (parts.length === 3) {
-          displayDate = `${parts[1]}-${parts[2]}`; // MM-DD
-        }
-      }
       return { 
         rawDate: dateStr, 
-        date: displayDate, 
+        date: formatIndianDate(dateStr, 'dayMonthNumeric'), 
+        fullDate: formatIndianDate(dateStr, 'numeric'),
         rate 
       };
     });
@@ -271,9 +267,9 @@ export default function AdminPortal({ onSignOut }) {
     
     // Fallback if no records exist yet
     const data = trendData.length > 0 ? trendData.slice(-7) : [
-      { date: '07-01', rate: 80 },
-      { date: '07-02', rate: 85 },
-      { date: '07-03', rate: 75 }
+      { rawDate: '2026-07-01', date: '01/07', fullDate: '01/07/2026', rate: 80 },
+      { rawDate: '2026-07-02', date: '02/07', fullDate: '02/07/2026', rate: 85 },
+      { rawDate: '2026-07-03', date: '03/07', fullDate: '03/07/2026', rate: 75 }
     ];
 
     const width = 400;
@@ -286,7 +282,7 @@ export default function AdminPortal({ onSignOut }) {
     const points = data.map((item, idx) => {
       const x = paddingLeft + (idx * (width - paddingLeft - paddingRight) / Math.max(data.length - 1, 1));
       const y = height - paddingBottom - (item.rate / 100) * (height - paddingTop - paddingBottom);
-      return { x, y, label: item.date, value: `${item.rate}%` };
+      return { x, y, label: item.date, fullDate: item.fullDate || item.date, value: `${item.rate}%` };
     });
 
     const dPath = getBezierPath(points);
@@ -306,7 +302,7 @@ export default function AdminPortal({ onSignOut }) {
               opacity: 1
             }}
           >
-            <div style={{ fontWeight: 700, fontSize: '0.8rem', color: 'var(--color-primary)' }}>Date: {hoveredAttPoint.label}</div>
+            <div style={{ fontWeight: 700, fontSize: '0.8rem', color: 'var(--color-primary)' }}>Date: {hoveredAttPoint.fullDate || hoveredAttPoint.label}</div>
             <div style={{ color: 'var(--text-secondary)', fontSize: '0.75rem', marginTop: '2px' }}>
               Attendance: <strong style={{ color: 'var(--color-primary)' }}>{hoveredAttPoint.value}</strong>
             </div>
@@ -621,8 +617,8 @@ export default function AdminPortal({ onSignOut }) {
             className={`sidebar-item ${activeTab === 'students' ? 'active' : ''}`}
             onClick={() => { setActiveTab('students'); setIsSidebarOpen(false); }}
           >
-            <Users size={18} />
-            Students Roster
+            <UserPlus size={18} />
+            Enroll New Student
           </li>
           <li 
             className={`sidebar-item ${activeTab === 'teachers' ? 'active' : ''}`}
@@ -1324,7 +1320,7 @@ export default function AdminPortal({ onSignOut }) {
                 <div className="notification-badge-wrapper">
                   <span className={`notification-type ${ann.type.toLowerCase()}`}>{ann.type}</span>
                   <div style={{ display: 'flex', alignItems: 'center', gap: '12px' }}>
-                    <span className="notification-date">{ann.date}</span>
+                    <span className="notification-date">{formatIndianDate(ann.date, 'short')}</span>
                     <button 
                       className="lead-action-btn"
                       style={{ color: 'var(--color-danger)' }}
@@ -1586,8 +1582,7 @@ export default function AdminPortal({ onSignOut }) {
                 </div>
                 <div className="form-group" style={{ marginTop: '12px' }}>
                   <label className="form-label">Login Password / Verification PIN</label>
-                  <input 
-                    type="password" 
+                  <PasswordInput 
                     placeholder="Defaults to parent contact number if empty"
                     className="form-input"
                     value={studentForm.password || ''}
@@ -1679,8 +1674,7 @@ export default function AdminPortal({ onSignOut }) {
                 </div>
                 <div className="form-group" style={{ marginTop: '12px' }}>
                   <label className="form-label">Login Password</label>
-                  <input 
-                    type="password" 
+                  <PasswordInput 
                     placeholder="Defaults to teacher contact number if empty"
                     className="form-input"
                     value={teacherForm.password || ''}
@@ -1939,8 +1933,7 @@ export default function AdminPortal({ onSignOut }) {
                 </div>
                 <div className="form-group" style={{ marginTop: '12px' }}>
                   <label className="form-label">Login Password / Verification PIN</label>
-                  <input 
-                    type="text" 
+                  <PasswordInput 
                     required
                     className="form-input"
                     value={editStudentForm.password}
@@ -2031,8 +2024,7 @@ export default function AdminPortal({ onSignOut }) {
                 </div>
                 <div className="form-group" style={{ marginTop: '12px' }}>
                   <label className="form-label">Login Password</label>
-                  <input 
-                    type="text" 
+                  <PasswordInput 
                     required
                     className="form-input"
                     value={editTeacherForm.password}
@@ -2130,8 +2122,7 @@ export default function AdminPortal({ onSignOut }) {
               </p>
               <div className="form-group">
                 <label className="form-label">New Password</label>
-                <input 
-                  type="password" 
+                <PasswordInput 
                   className="form-input" 
                   value={newPassVal} 
                   onChange={e => setNewPassVal(e.target.value)} 

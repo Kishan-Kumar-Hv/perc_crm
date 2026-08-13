@@ -6,6 +6,7 @@ import {
   LogOut, Menu, X, ChevronDown, ChevronUp
 } from 'lucide-react';
 import PERCLogo from './PERCLogo';
+import { formatIndianDate } from '../utils/dateFormat';
 
 export default function ParentPortal({ studentId, onChangeStudent, onSignOut }) {
   const { 
@@ -322,16 +323,17 @@ export default function ParentPortal({ studentId, onChangeStudent, onSignOut }) 
         <div className="portal-header-right">
           <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
             <span className="form-label" style={{ margin: 0, fontSize: '0.85rem' }}>Student Profile:</span>
-            <select 
-              value={studentId} 
-              onChange={(e) => onChangeStudent(e.target.value)}
-              className="select-dropdown"
-              style={{ padding: '4px 8px', fontSize: '0.85rem' }}
-            >
-              {students.map(s => (
-                <option key={s.id} value={s.id}>{s.name} ({s.className})</option>
-              ))}
-            </select>
+            <span style={{ 
+              fontWeight: 600, 
+              fontSize: '0.88rem', 
+              color: 'var(--color-primary)', 
+              background: 'rgba(30, 34, 63, 0.05)', 
+              padding: '4px 10px', 
+              borderRadius: 'var(--border-radius-sm)',
+              border: '1px solid var(--border-color)'
+            }}>
+              {child?.name} ({child?.className})
+            </span>
           </div>
 
           <div className="user-avatar-wrap">
@@ -468,7 +470,7 @@ export default function ParentPortal({ studentId, onChangeStudent, onSignOut }) 
                 <div className="profile-meta-grid" style={{ gridTemplateColumns: '1fr 1fr', gap: '12px' }}>
                   <div className="profile-meta-item">
                     <span className="profile-meta-label">Admission Date</span>
-                    <span className="profile-meta-val" style={{ fontSize: '0.85rem' }}>{child.admissionDate}</span>
+                    <span className="profile-meta-val" style={{ fontSize: '0.85rem' }}>{formatIndianDate(child.admissionDate, 'numeric')}</span>
                   </div>
                   <div className="profile-meta-item">
                     <span className="profile-meta-label">Class Year</span>
@@ -578,7 +580,7 @@ export default function ParentPortal({ studentId, onChangeStudent, onSignOut }) 
                           <td style={{ color: 'var(--color-secondary)', fontWeight: 600 }}>
                             {Math.round((g.score / g.maxScore) * 100)}%
                           </td>
-                          <td style={{ color: 'var(--text-muted)', fontSize: '0.85rem' }}>{g.date}</td>
+                          <td style={{ color: 'var(--text-muted)', fontSize: '0.85rem' }}>{formatIndianDate(g.date, 'numeric')}</td>
                         </tr>
                       ))
                     ) : (
@@ -620,7 +622,7 @@ export default function ParentPortal({ studentId, onChangeStudent, onSignOut }) 
                           <div className="accordion-details">
                             <div className="accordion-detail-row">
                               <span className="accordion-detail-label">Date Published</span>
-                              <span className="accordion-detail-value">{g.date}</span>
+                              <span className="accordion-detail-value">{formatIndianDate(g.date, 'numeric')}</span>
                             </div>
                             <div className="accordion-detail-row">
                               <span className="accordion-detail-label">Secured Mark</span>
@@ -693,7 +695,7 @@ export default function ParentPortal({ studentId, onChangeStudent, onSignOut }) 
                   {filteredLogs.length > 0 ? (
                     filteredLogs.map((log, idx) => (
                       <tr key={idx}>
-                        <td>{log.date}</td>
+                        <td>{formatIndianDate(log.date, 'numeric')}</td>
                         <td>{child.courseEnrolled}</td>
                         <td>
                           {log.status === 'Present' ? (
@@ -737,7 +739,7 @@ export default function ParentPortal({ studentId, onChangeStudent, onSignOut }) 
                     }}
                   >
                     <div style={{ display: 'flex', flexDirection: 'column', gap: '4px' }}>
-                      <span style={{ fontWeight: 600, fontSize: '0.9rem', color: 'var(--color-primary)' }}>{log.date}</span>
+                      <span style={{ fontWeight: 600, fontSize: '0.9rem', color: 'var(--color-primary)' }}>{formatIndianDate(log.date, 'numeric')}</span>
                       <span style={{ fontSize: '0.75rem', color: 'var(--text-muted)' }}>{child.courseEnrolled}</span>
                     </div>
                     <div>
@@ -773,7 +775,7 @@ export default function ParentPortal({ studentId, onChangeStudent, onSignOut }) 
                     <div key={r.id} className="notification-item">
                       <div className="notification-badge-wrapper">
                         <span className={`badge ${r.type === 'Homework' ? 'badge-danger' : 'badge-info'}`}>{r.type}</span>
-                        <span className="notification-date">Uploaded: {r.date}</span>
+                        <span className="notification-date">Uploaded: {formatIndianDate(r.date, 'short')}</span>
                       </div>
                       <div className="notification-title">{r.title}</div>
                       <div className="notification-body">{r.description}</div>
@@ -804,7 +806,7 @@ export default function ParentPortal({ studentId, onChangeStudent, onSignOut }) 
                   <div key={obs.id} className="notification-item">
                     <div className="notification-badge-wrapper">
                       <span style={{ fontSize: '0.8rem', fontWeight: 600, color: 'var(--color-primary)' }}>Logged by {obs.teacherName}</span>
-                      <span className="notification-date">{obs.date}</span>
+                      <span className="notification-date">{formatIndianDate(obs.date, 'short')}</span>
                     </div>
                     <p style={{ fontSize: '0.95rem', fontStyle: 'italic', margin: '4px 0', color: 'var(--text-primary)' }}>
                       "{obs.feedback}"
@@ -829,7 +831,7 @@ export default function ParentPortal({ studentId, onChangeStudent, onSignOut }) 
               <div key={ann.id} className="notification-item">
                 <div className="notification-badge-wrapper">
                   <span className={`notification-type ${ann.type.toLowerCase()}`}>{ann.type}</span>
-                  <span className="notification-date">{ann.date}</span>
+                  <span className="notification-date">{formatIndianDate(ann.date, 'short')}</span>
                 </div>
                 <div className="notification-title">{ann.title}</div>
                 <div className="notification-body">{ann.content}</div>

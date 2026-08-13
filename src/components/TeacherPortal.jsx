@@ -6,6 +6,7 @@ import {
   LogOut, Menu, XCircle
 } from 'lucide-react';
 import PERCLogo from './PERCLogo';
+import { formatIndianDate } from '../utils/dateFormat';
 
 export default function TeacherPortal({ teacherId, onChangeTeacher, onSignOut }) {
   const { 
@@ -181,16 +182,17 @@ export default function TeacherPortal({ teacherId, onChangeTeacher, onSignOut })
         <div className="portal-header-right">
           <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
             <span className="form-label" style={{ margin: 0, fontSize: '0.85rem' }}>Instructor:</span>
-            <select 
-              value={teacherId} 
-              onChange={(e) => onChangeTeacher(e.target.value)}
-              className="select-dropdown"
-              style={{ padding: '4px 8px', fontSize: '0.85rem' }}
-            >
-              {teachers.map(t => (
-                <option key={t.id} value={t.id}>{t.name}</option>
-              ))}
-            </select>
+            <span style={{ 
+              fontWeight: 600, 
+              fontSize: '0.88rem', 
+              color: 'var(--color-primary)', 
+              background: 'rgba(30, 34, 63, 0.05)', 
+              padding: '4px 10px', 
+              borderRadius: 'var(--border-radius-sm)',
+              border: '1px solid var(--border-color)'
+            }}>
+              {teacher?.name}
+            </span>
           </div>
           
           <div className="user-avatar-wrap">
@@ -747,7 +749,7 @@ export default function TeacherPortal({ teacherId, onChangeTeacher, onSignOut })
                     <div key={obs.id} style={{ borderBottom: '1px solid var(--border-color)', paddingBottom: '12px' }}>
                       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
                         <span style={{ fontWeight: 600 }}>{student ? student.name : obs.studentId}</span>
-                        <span className="notification-date">{obs.date}</span>
+                        <span className="notification-date">{formatIndianDate(obs.date, 'short')}</span>
                       </div>
                       <p style={{ fontSize: '0.85rem', marginTop: '6px', color: 'var(--text-secondary)' }}>
                         "{obs.feedback}"

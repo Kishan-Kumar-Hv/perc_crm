@@ -4,6 +4,7 @@ const AdminPortal = React.lazy(() => import('./components/AdminPortal'));
 const TeacherPortal = React.lazy(() => import('./components/TeacherPortal'));
 const ParentPortal = React.lazy(() => import('./components/ParentPortal'));
 import PERCLogo from './components/PERCLogo';
+import PasswordInput from './components/PasswordInput';
 import { 
   GraduationCap, 
   Shield, 
@@ -55,11 +56,6 @@ function App() {
     return () => clearInterval(timer);
   }, []);
   
-  // Hero quick selector state
-  const [heroActiveRole, setHeroActiveRole] = useState('admin'); // 'admin', 'teacher', 'parent'
-  const [heroTeacherId, setHeroTeacherId] = useState('');
-  const [heroStudentId, setHeroStudentId] = useState('');
-
   const [showLoginModal, setShowLoginModal] = useState(false);
   const [loginRole, setLoginRole] = useState('admin');
   const [loginTeacherId, setLoginTeacherId] = useState('');
@@ -154,11 +150,9 @@ function App() {
       const exists = teachers.some(t => t.id === selectedTeacherId);
       if (!exists) {
         setSelectedTeacherId(teachers[0].id);
-        setHeroTeacherId(teachers[0].id);
       }
     } else {
       setSelectedTeacherId('');
-      setHeroTeacherId('');
     }
   }, [teachers, selectedTeacherId]);
 
@@ -167,11 +161,9 @@ function App() {
       const exists = students.some(s => s.id === selectedStudentId);
       if (!exists) {
         setSelectedStudentId(students[0].id);
-        setHeroStudentId(students[0].id);
       }
     } else {
       setSelectedStudentId('');
-      setHeroStudentId('');
     }
   }, [students, selectedStudentId]);
 
@@ -199,18 +191,9 @@ function App() {
 
   const handleSignOut = () => {
     setCurrentPortal(null);
+    setSelectedTeacherId('');
+    setSelectedStudentId('');
     window.scrollTo({ top: 0, behavior: 'smooth' });
-  };
-
-  // Handle the Quick Login action from Hero section
-  const handleHeroQuickLogin = () => {
-    if (heroActiveRole === 'admin') {
-      setCurrentPortal('admin');
-    } else if (heroActiveRole === 'teacher') {
-      enterTeacherPortal(heroTeacherId);
-    } else if (heroActiveRole === 'parent') {
-      enterParentPortal(heroStudentId);
-    }
   };
 
   if (currentPortal === null) {
@@ -636,8 +619,7 @@ function App() {
                     </div>
                     <div className="form-group">
                       <label className="form-label" style={{ fontSize: '0.75rem', fontWeight: 600 }}>Security Code</label>
-                      <input 
-                        type="password" 
+                      <PasswordInput 
                         className="text-input" 
                         value={adminPassword} 
                         onChange={(e) => setAdminPassword(e.target.value)}
@@ -665,8 +647,7 @@ function App() {
                     </div>
                     <div className="form-group">
                       <label className="form-label" style={{ fontSize: '0.75rem', fontWeight: 600 }}>Password</label>
-                      <input 
-                        type="password" 
+                      <PasswordInput 
                         className="text-input" 
                         value={teacherPassword} 
                         onChange={(e) => setTeacherPassword(e.target.value)}
@@ -694,8 +675,7 @@ function App() {
                     </div>
                     <div className="form-group">
                       <label className="form-label" style={{ fontSize: '0.75rem', fontWeight: 600 }}>Password</label>
-                      <input 
-                        type="password" 
+                      <PasswordInput 
                         className="text-input" 
                         value={parentPin} 
                         onChange={(e) => setParentPin(e.target.value)}
